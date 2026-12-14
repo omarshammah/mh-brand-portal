@@ -125,7 +125,7 @@ Brand-Portal/
         business-card-template.pdf
     ...
   editorial-templates/
-  video-templates/
+  animation-and-video-templates/   (single page: animation-and-video.md, content/, download/ directly inside)
 ```
 
 Folder names must match the category and page slugs already in `data/categories.json` /
@@ -212,6 +212,33 @@ content), a page's downloads are only replaced if its `download/` folder has fil
 a color table built from an `.ase` file only replaces a table that was itself built the same
 way — a hand-written table you added directly in `pages.json` won't be touched.
 Running the importer again later, once more material exists, only touches what's new.
+
+## Password gate
+
+The whole site sits behind a password screen (`worker.js`, wired in via `wrangler.jsonc`) —
+nobody reaches any page without entering it first, current password `MH-123`. It's a real
+server-side check (not just hiding content with JavaScript), sets a 30-day cookie once you're
+in, and forwards you back to whatever page you originally tried to open.
+
+To change the password: open `worker.js`, edit the `PASSWORD` constant near the top, then
+push and redeploy as usual. Anyone already logged in stays logged in until their cookie
+expires or you change the password (which invalidates every existing cookie immediately,
+since the cookie is derived from the password itself).
+
+## Legal pages & cookie notice
+
+Imprint, Datenschutzerklärung, and Cookie-Erklärung content lives in `data/legal.json` (same
+block format as `pages.json`) — edit that file and rebuild to update them. They're written for
+`mh-marke.de`/`.com` specifically (DSGVO/TMG-DDG, German), not generic template placeholders,
+so double-check them before reusing this project for a different client.
+
+A cookie notice banner (`assets/cookie-banner.js`, styled in `style.css`) appears on every page
+until dismissed (remembered via `localStorage`, not a second cookie) — since the only cookie
+this site sets (the password gate) is strictly necessary under § 25 Abs. 2 Nr. 2 TTDSG and
+therefore doesn't legally require consent, it's a plain "here's what this uses" notice with an
+acknowledge button, not an accept/reject choice. If a future version of this site adds
+non-essential cookies (analytics, marketing), this banner would need to become a real consent
+manager instead.
 
 ## Deploy for free, on your own account (with a real custom domain)
 

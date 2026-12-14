@@ -417,6 +417,11 @@ figure.content-figure img {
   display: block;
   cursor: zoom-in; /* hints that clicking opens the enlarged view */
 }
+figure.content-video video {
+  max-width: 100%;
+  display: block;
+  background: #000;
+}
 figure.content-figure figcaption {
   font-size: 13px;
   color: var(--muted);

@@ -48,9 +48,9 @@
 //   - Markdown supports: paragraphs, "## " and "### " subheadings, "- " bullet lists,
 //     pipe tables, and ![alt](file.png) images — the image file must sit in that
 //     page's own content/ folder; it's copied into assets/images/ automatically.
-//     (Video files can live in content/ too, but aren't auto-embedded yet — link
-//     them as a download, or use an "embed" block in pages.json for a hosted video
-//     URL.) Inline formatting works inside paragraphs, headings, list items, and
+//     Videos work the same way: ![caption](clip.mp4) (mp4/webm/mov) in content/
+//     becomes an inline video player. A filename starting with PLATZHALTER
+//     (e.g. PLATZHALTER-VIDEO.mp4) renders a "folgt" note until replaced. Inline formatting works inside paragraphs, headings, list items, and
 //     table cells: [text](url) links, **bold**, and ==highlighted==.
 //   - Any .ase (Adobe Swatch Exchange) file dropped into a page's download/ folder
 //     is parsed automatically and turned into a Swatch/Name/HEX/RGB table on that
@@ -104,7 +104,10 @@ function titleCaseFromFilename(filename) {
 // factory below).
 function applyInlineFormatting(text, resolveLink) {
   return text
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, label, url) => `<a href="${resolveLink ? resolveLink(url) : url}">${label}</a>`)
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, label, url) => {
+      url = url.replace(/^emailto:/i, "mailto:"); // common typo
+      return `<a href="${resolveLink ? resolveLink(url) : url}">${label}</a>`;
+    })
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/==([^=]+)==/g, "<mark>$1</mark>");
 }
@@ -128,6 +131,18 @@ function makeResolveLink(categories, pages) {
     const m = url.match(/^([a-z0-9-]+)\/([a-z0-9-]+)\/?(?:index\.html)?$/i);
     if (m && known.has(`${m[1]}/${m[2]}`)) {
       return `../../${m[1]}/${m[2]}/index.html`;
+    }
+    // A bare category slug ("animation-and-video/index.html"): link straight to
+    // the page if the category only has one, else to the category's landing page.
+    const single = url.match(/^([a-z0-9-]+)\/?(?:index\.html)?$/i);
+    if (single) {
+      const cat = categories.find((c) => c.slug === single[1]);
+      if (cat) {
+        const catPages = pages.filter((p) => p.categoryId === cat.id);
+        return catPages.length === 1
+          ? `../../${cat.slug}/${catPages[0].slug}/index.html`
+          : `../../${cat.slug}/index.html`;
+      }
     }
     return url;
   };
@@ -156,6 +171,16 @@ function parseMarkdown(md, { imagesSourceDir, imageDestPrefix, uniquePrefix, cop
       continue;
     }
 
+    // A single "# " title line: the page title already comes from the nav, so
+    // keep it as a bold lead-in paragraph rather than a competing heading.
+    const h1Match = line.match(/^#\s+(.+)$/);
+    if (h1Match) {
+      flushParagraph();
+      blocks.push({ type: "p", text: applyInlineFormatting(`**${h1Match[1].trim()}**`, resolveLink) });
+      i++;
+      continue;
+    }
+
     // "## " / "### " subheadings — lenient about a missing space after the
     // hashes ("##Heading") and an optional trailing "###" decoration
     // ("### Heading ###"), both easy mistakes in a plain text editor.
@@ -176,8 +201,17 @@ function parseMarkdown(md, { imagesSourceDir, imageDestPrefix, uniquePrefix, cop
       flushParagraph();
       const alt = imgMatch[1];
       const rawSrc = imgMatch[2];
+      const isVideo = /\.(mp4|webm|mov|m4v)$/i.test(rawSrc);
+      // Placeholder convention: a file whose name starts with PLATZHALTER
+      // (e.g. PLATZHALTER-VIDEO.mp4) becomes a visible "coming soon" note
+      // until the real filename is filled in.
+      if (/^platzhalter/i.test(path.basename(rawSrc))) {
+        blocks.push({ type: "placeholder", text: `${isVideo ? "Video" : "Bild"} folgt: ${alt}` });
+        i++;
+        continue;
+      }
       const destSrc = copyImage(rawSrc, imagesSourceDir, imageDestPrefix, uniquePrefix);
-      blocks.push({ type: "image", src: destSrc, alt });
+      blocks.push({ type: isVideo ? "video" : "image", src: destSrc, alt });
       i++;
       continue;
     }
@@ -351,6 +385,26 @@ function parseASE(buffer) {
   return swatches;
 }
 
+// Finds a child of `parent` matching one of `candidates`, tolerant of case,
+// spaces vs. dashes, and accented characters (macOS stores "ä" decomposed).
+// "." means "the folder itself". Returns the real name, or null.
+function findEntry(parent, candidates, wantDir) {
+  const norm = (n) =>
+    n.normalize("NFC").toLowerCase().replace(/[\s_]+/g, "-");
+  let names = [];
+  try {
+    names = fs.readdirSync(parent, { withFileTypes: true }).filter((e) => (wantDir ? e.isDirectory() : e.isFile()));
+  } catch (e) {
+    return null;
+  }
+  for (const c of candidates.filter(Boolean)) {
+    if (c === ".") return ".";
+    const hit = names.find((e) => norm(e.name) === norm(c));
+    if (hit) return hit.name;
+  }
+  return null;
+}
+
 function copyImageFactory(destImagesDir) {
   return function copyImage(rawSrc, sourceDir, destPrefix, uniquePrefix) {
     const srcPath = path.join(sourceDir, rawSrc);
@@ -383,18 +437,26 @@ function main() {
   let downloadsUpdated = 0;
 
   for (const category of categories) {
-    const categoryDir = path.join(sourceDir, category.slug);
-    if (!fs.existsSync(categoryDir)) continue;
+    const categoryDirName = findEntry(sourceDir, [category.sourceDir, category.slug], true);
+    if (categoryDirName === null) continue;
+    const categoryDir = path.join(sourceDir, categoryDirName);
 
     const categoryPages = pages.filter((p) => p.categoryId === category.id);
     for (const page of categoryPages) {
       // Optional per-page overrides in pages.json for source folders that don't
       // follow the <slug>/<slug>.md convention: "sourceDir" (folder name) and
       // "sourceMd" (markdown filename inside it).
-      const pageDir = path.join(categoryDir, page.sourceDir || page.slug);
-      if (!fs.existsSync(pageDir)) continue;
+      const pageDirName = findEntry(categoryDir, [page.sourceDir, page.slug], true);
+      if (pageDirName === null) continue;
+      const pageDir = path.join(categoryDir, pageDirName);
 
-      const mdPath = path.join(pageDir, page.sourceMd || `${page.slug}.md`);
+      // <slug>.md if present, else the explicit sourceMd, else the folder's only .md
+      let mdName = findEntry(pageDir, [page.sourceMd, `${page.slug}.md`], false);
+      if (mdName === null) {
+        const mds = fs.existsSync(pageDir) ? fs.readdirSync(pageDir).filter((n) => /\.md$/i.test(n) && !n.startsWith(".")) : [];
+        if (mds.length === 1) mdName = mds[0];
+      }
+      const mdPath = path.join(pageDir, mdName || `${page.slug}.md`);
       const contentDir = path.join(pageDir, "content");
       if (fs.existsSync(mdPath)) {
         const md = fs.readFileSync(mdPath, "utf8");
@@ -416,7 +478,7 @@ function main() {
       if (fs.existsSync(downloadsDir) && fs.statSync(downloadsDir).isDirectory()) {
         const entries = fs
           .readdirSync(downloadsDir, { withFileTypes: true })
-          .filter((e) => !e.name.startsWith("."));
+          .filter((e) => !e.name.startsWith(".") && !e.name.startsWith("~$") && !/\.url$/i.test(e.name)); // .url = link sidecar for oversized files
         if (entries.length) {
           fs.mkdirSync(destDownloadDir, { recursive: true });
           for (const entry of entries) {
@@ -446,6 +508,33 @@ function main() {
                     url: `../../assets/downloads/${category.slug}/${page.slug}/${encodeURIComponent(flatName)}`,
                   });
                 }
+              }
+            } else if (fs.statSync(entryPath).size > 25 * 1024 * 1024) {
+              // Cloudflare static assets (and GitHub) reject files over ~25 MiB,
+              // which would fail the whole deploy. Host the file elsewhere and
+              // put its link in a sidecar text file next to it, named
+              // "<filename>.url" (one line: the URL).
+              // Accepts a plain one-line file or a real "Internet Shortcut" (.url)
+              // with a "URL=" line, and finds it in download/ or content/ (a
+              // path typed as a filename on macOS becomes "a:b:name.url").
+              const wanted = `${entry.name}.url`;
+              let sidecar = null;
+              for (const dir of [downloadsDir, path.join(pageDir, "content"), pageDir]) {
+                if (!fs.existsSync(dir)) continue;
+                const hit = fs.readdirSync(dir).find((n) => n === wanted || n.endsWith(`:${wanted}`));
+                if (hit) { sidecar = path.join(dir, hit); break; }
+              }
+              if (sidecar) {
+                const ext = path.extname(entry.name).replace(".", "").toUpperCase();
+                const raw = fs.readFileSync(sidecar, "utf8");
+                const m = raw.match(/^URL=(.+)$/m);
+                downloads.push({
+                  label: titleCaseFromFilename(entry.name),
+                  type: ext,
+                  url: (m ? m[1] : raw).trim(),
+                });
+              } else {
+                console.warn(`  ! "${entry.name}" is over 25 MB and was skipped. Host it elsewhere and add "${entry.name}.url" (containing the link) next to it in download/.`);
               }
             } else {
               fs.copyFileSync(entryPath, path.join(destDownloadDir, entry.name));
