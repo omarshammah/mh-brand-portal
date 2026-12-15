@@ -1838,6 +1838,55 @@
     "summary": "Motion principles, logo animation rules, and timing/easing standards.",
     "body": [
       {
+        "type": "video",
+        "src": "../../assets/images/animation-and-video-animation-and-video-Keyvisual_16x9_v2.mp4",
+        "alt": "Keyvisual"
+      },
+      {
+        "type": "h2",
+        "text": "Logoanimation"
+      },
+      {
+        "type": "p",
+        "text": "Die Logoanimation lenkt die Aufmerksamkeit durch klare, langsame und weiche Bewegungen, die die Identität der Marke widerspiegeln und plattformübergreifend nahtlos funktionieren."
+      },
+      {
+        "type": "p",
+        "text": "<strong>Version 1</strong>"
+      },
+      {
+        "type": "video",
+        "src": "../../assets/images/animation-and-video-animation-and-video-Logo_Animation_v1.mp4",
+        "alt": "Logoanimation Version 1"
+      },
+      {
+        "type": "p",
+        "text": "<strong>Version 2</strong>"
+      },
+      {
+        "type": "video",
+        "src": "../../assets/images/animation-and-video-animation-and-video-Logo_Animation_v2.mp4",
+        "alt": "Logoanimation Version 2"
+      },
+      {
+        "type": "p",
+        "text": "<strong>Zeichen</strong>"
+      },
+      {
+        "type": "p",
+        "text": "Hauptsächlich für den Einsatz im Social-Media-Kontext."
+      },
+      {
+        "type": "video",
+        "src": "../../assets/images/animation-and-video-animation-and-video-Logo_Animation_Sign.mp4",
+        "alt": "Logoanimation Zeichen"
+      },
+      {
+        "type": "video",
+        "src": "../../assets/images/animation-and-video-animation-and-video-Footage_Masking_Outro_16x9.mp4",
+        "alt": "Logomaske"
+      },
+      {
         "type": "h2",
         "text": "Bewegungsprinzipien"
       },
@@ -1854,7 +1903,7 @@
       },
       {
         "type": "video",
-        "src": "../../assets/images/animation-and-video-animation-and-video-Motion_principles.mp4",
+        "src": "../../assets/images/animation-and-video-animation-and-video-Motion_principles_vorschau.mp4",
         "alt": "Bewegungsprinzipien"
       },
       {
@@ -1895,45 +1944,6 @@
       {
         "type": "h2",
         "text": "Animationsgrundlagen"
-      },
-      {
-        "type": "h3",
-        "text": "Logoanimation"
-      },
-      {
-        "type": "p",
-        "text": "Die Logoanimation lenkt die Aufmerksamkeit durch klare, langsame und weiche Bewegungen, die die Identität der Marke widerspiegeln und plattformübergreifend nahtlos funktionieren."
-      },
-      {
-        "type": "p",
-        "text": "<strong>Version 1</strong>"
-      },
-      {
-        "type": "video",
-        "src": "../../assets/images/animation-and-video-animation-and-video-Logo_Animation_v1.mp4",
-        "alt": "Logoanimation Version 1"
-      },
-      {
-        "type": "p",
-        "text": "<strong>Version 2</strong>"
-      },
-      {
-        "type": "video",
-        "src": "../../assets/images/animation-and-video-animation-and-video-Logo_Animation_v2.mp4",
-        "alt": "Logoanimation Version 2"
-      },
-      {
-        "type": "p",
-        "text": "<strong>Zeichen</strong>"
-      },
-      {
-        "type": "p",
-        "text": "Hauptsächlich für den Einsatz im Social-Media-Kontext."
-      },
-      {
-        "type": "video",
-        "src": "../../assets/images/animation-and-video-animation-and-video-Logo_Animation_Sign.mp4",
-        "alt": "Logoanimation Zeichen"
       },
       {
         "type": "h3",
@@ -2018,7 +2028,7 @@
       },
       {
         "type": "video",
-        "src": "../../assets/images/animation-and-video-animation-and-video-Lower_Third_9x16.mp4",
+        "src": "../../assets/images/animation-and-video-animation-and-video-Lower_Third_9x16_vorschau.mp4",
         "alt": "Lower Third 9:16"
       },
       {
@@ -2032,6 +2042,11 @@
       {
         "type": "video",
         "src": "../../assets/images/animation-and-video-animation-and-video-Section_Devider_Full_16x9.mp4",
+        "alt": "Section Divider"
+      },
+      {
+        "type": "video",
+        "src": "../../assets/images/animation-and-video-animation-and-video-Section_Devider_Full_9x16_vorschau.mp4",
         "alt": "Section Divider"
       },
       {
@@ -2049,23 +2064,8 @@
       },
       {
         "type": "video",
-        "src": "../../assets/images/animation-and-video-animation-and-video-Dont's_Motion_blure.mp4",
-        "alt": "Don't: Motion Blur"
-      },
-      {
-        "type": "video",
-        "src": "../../assets/images/animation-and-video-animation-and-video-Dont's_Linear_movements.mp4",
-        "alt": "Don't: Lineare Bewegungen"
-      },
-      {
-        "type": "video",
-        "src": "../../assets/images/animation-and-video-animation-and-video-Dont's_Diagonal_movements.mp4",
-        "alt": "Don't: Diagonale Bewegungen"
-      },
-      {
-        "type": "video",
-        "src": "../../assets/images/animation-and-video-animation-and-video-Dont's_Snappy_movements.mp4",
-        "alt": "Don't: Ruckartige Bewegungen"
+        "src": "../../assets/images/animation-and-video-animation-and-video-Donts.mp4",
+        "alt": "Don'ts"
       }
     ],
     "downloads": [

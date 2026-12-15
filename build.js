@@ -170,7 +170,7 @@ function renderBlock(block) {
         block.caption ? `<figcaption>${block.caption}</figcaption>` : ""
       }</figure>`;
     case "video":
-      return `<figure class="content-figure content-video"><video src="${block.src}" controls muted loop playsinline preload="metadata"></video>${
+      return `<figure class="content-figure content-video"><video src="${block.src}" autoplay muted loop playsinline disablepictureinpicture controlslist="nodownload noremoteplayback" preload="auto"></video>${
         block.alt ? `<figcaption>${block.alt}</figcaption>` : ""
       }</figure>`;
     case "embed":
